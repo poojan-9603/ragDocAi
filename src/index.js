@@ -7,6 +7,16 @@ import queryRoutes from "./routes/query.js";
 import chatRoutes from "./routes/chat.js";
 import statusRoutes from "./routes/status.js";
 
+import fs from "fs";
+import path from "path";
+
+const ensureDir = (p) => {
+  if (!fs.existsSync(p)) fs.mkdirSync(p, { recursive: true });
+};
+
+ensureDir(path.join(process.cwd(), "data"));
+ensureDir(path.join(process.cwd(), "uploads"));
+
 
 
 
