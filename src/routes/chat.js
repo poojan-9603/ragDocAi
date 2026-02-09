@@ -1,7 +1,7 @@
 import express from "express";
-import fs from "fs";
-import path from "path";
 import { openai } from "../services/openaiClient.js";
+import { loadEmbeddings } from "../services/docStore.js";
+
 
 const router = express.Router();
 
@@ -57,11 +57,11 @@ function extractKeywords(q) {
 
 
 
-function loadEmbeddings(docId) {
-  const filePath = path.join(path.resolve(), "data", `${docId}.embeddings.json`);
-  if (!fs.existsSync(filePath)) return null;
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
-}
+// function loadEmbeddings(docId) {
+//   const filePath = path.join(path.resolve(), "data", `${docId}.embeddings.json`);
+//   if (!fs.existsSync(filePath)) return null;
+//   return JSON.parse(fs.readFileSync(filePath, "utf8"));
+// }
 
 async function embedText(text) {
   const resp = await openai.embeddings.create({
@@ -110,7 +110,7 @@ router.post("/chat/:docId", async (req, res) => {
       return res.status(400).json({ error: "Missing 'question' (string) in JSON body" });
     }
 
-    const store = loadEmbeddings(docId);
+    const store = await loadEmbeddings(docId);
     if (!store?.items?.length) {
       return res.status(404).json({ error: "Embeddings not found for this docId. Run /embed/:docId first." });
     }
